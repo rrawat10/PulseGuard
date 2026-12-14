@@ -1,0 +1,50 @@
+[
+  {
+    "record": "103",
+    "method": "inspired",
+    "tp": 2079,
+    "fp": 0,
+    "fn": 5,
+    "sensitivity": 0.9976007677543186,
+    "ppv": 1.0,
+    "f1": 0.9987989430699015,
+    "localization_mae_ms": 2.0348992571214795,
+    "bpm_absolute_error": 0.0
+  },
+  {
+    "record": "103",
+    "method": "simple",
+    "tp": 2082,
+    "fp": 34,
+    "fn": 2,
+    "sensitivity": 0.9990403071017274,
+    "ppv": 0.9839319470699432,
+    "f1": 0.9914285714285714,
+    "localization_mae_ms": 2.0212936279218705,
+    "bpm_absolute_error": 0.0
+  },
+  {
+    "record": "105",
+    "method": "inspired",
+    "tp": 2560,
+    "fp": 113,
+    "fn": 12,
+    "sensitivity": 0.995334370139969,
+    "ppv": 0.9577254021698466,
+    "f1": 0.9761677788369876,
+    "localization_mae_ms": 4.319661458333333,
+    "bpm_absolute_error": 0.33879164313947285
+  },
+  {
+    "record": "105",
+    "method": "simple",
+    "tp": 2557,
+    "fp": 181,
+    "fn": 15,
+    "sensitivity": 0.9941679626749611,
+    "ppv": 0.9338933528122717,
+    "f1": 0.9630885122410546,
+    "localization_mae_ms": 3.3242080563159955,
+    "bpm_absolute_error": 0.6802828212840382
+  }
+]

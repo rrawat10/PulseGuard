@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Save, UserRound } from "lucide-react";
 import Navigation from "@/components/Navigation";
+import DeviceMonitoring from "@/components/DeviceMonitoring";
 import EmergencyContactsCard from "@/components/EmergencyContactsCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -71,7 +72,7 @@ export default function Settings() {
             </div>
             <div className="mt-7"><Button onClick={saveProfile} disabled={saving} className="h-11 rounded-xl"><Save className="mr-2 h-4 w-4" />{saving ? "Saving..." : "Save profile"}</Button></div>
           </section>
-          <EmergencyContactsCard />
+          <DeviceMonitoring setup /><EmergencyContactsCard />
         </div>
       </main>
     </div>

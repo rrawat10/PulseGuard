@@ -1,0 +1,9 @@
+# ECG packet protocol v1
+
+POST JSON to `/functions/v1/ingest-ecg`; X-Device-Secret is the device-specific secret. HTTPS with a verified certificate is mandatory outside localhost. Maximum body40,000bytes. ACK202 means persisted; retry the identical packet until2xx. A changed payload under the same session/sequence is409. Other4xx requires correcting configuration, not changing packet identity.
+
+Fields: protocol_version1; device_id/session_id UUID; sequence nonnegative safe integer; first_sample_index=sequence*500; sample_count500; sample_rate500; first_timestamp_us=timestamps_us[0]; timestamps_us[500] monotonic integer acquisition microseconds; raw_samples[500] ADC integers0..4095 for hardware, finite mV within±100 for dataset replay; lead_off[500] two-bit GPIO flags (bit0LO+,bit1LO−); units adc_counts or mV; calibration_version string; source hardware or replay; diagnostics.missed_deadlines and buffer_overflows nonnegative counters. Firmware also supplies max_jitter_us.
+
+Sample indices count actual readings, timestamps expose missed deadlines; no catch-up sampling. Nominal2ms spacing is checked within±500µs, including chunk boundaries, before analysis. Both diagnostics are cumulative. A counter change within a window invalidates it; stable totals after a resolved fault permit recovery only when every sample timestamp and index is again contiguous. No zero-filling or interpolation hides gaps. Lead-off retains actual counts plus invalid flags.
+
+Eight queued chunks plus one retained transport packet provide about9seconds offline retention, then newest chunks drop with explicit sequence gaps/counters. Retries never change the retained body. Reboot resets counters: always start a new server session before reboot/reflash. Owner, active state, source and calibration version bind immutable packets to a session.

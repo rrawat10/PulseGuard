@@ -10,7 +10,7 @@ PulseGuard is a web app for viewing ECG signals and running ECG classification. 
 - Saved ECG readings and model results, scoped to the signed-in user
 - Waveform, dashboard, report history, CSV export, profile, and emergency contact storage
 
-The model is hosted at `https://M0hit18-my-ecg-model.hf.space/predict_ecg`. Its weights are not served from the browser or Vercel. Hardware streaming and SMS delivery are not connected to the current web flow. Model output is informational and is not a medical diagnosis.
+The model is hosted at `https://M0hit18-my-ecg-model.hf.space/predict_ecg`. Its weights are not served from the browser or Vercel. Secure hardware streaming is implemented and requires the development deployment described below. SMS delivery is deferred and legacy delivery functions are inert. Model output is informational and is not a medical diagnosis.
 
 ## Model and analysis pipeline
 
@@ -46,3 +46,9 @@ Upload one numeric sample per line or a CSV with the sample in its last column. 
 ## Stack
 
 React, TypeScript, Vite, Tailwind CSS, Supabase Auth and Database, Supabase Edge Functions, Hugging Face model service, and Vercel.
+
+## Research monitoring upgrade
+
+See [QUICKSTART](QUICKSTART.md) for Windows setup and [implementation status](docs/IMPLEMENTATION_STATUS.md) for verified results and limitations. Canonical ESP32 firmware is in `firmware/`; the root sketch is retired. Secure device/session ingestion, durable rolling DSP jobs and owner-scoped monitoring are implemented. Physical timing, electrical safety and ADC/module calibration require off-body bench acceptance. Hardware ML is blocked pending model training-unit provenance.
+
+Live pulse now separates **Live Device** from **ECG Analysis**, with source-aware measurements, explicit recorded replay and reports. Contacts support direct calling only and are not automatically notified. Voice services and notification-provider implementations have been removed/deferred. Previously deployed legacy functions must be retired separately; no production deployment was performed here.

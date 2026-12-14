@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "./useAuth";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -16,6 +16,7 @@ const emptyData: ECGData = { samples: [], predictions: [], processing: false, la
 
 export const useECGData = () => {
   const { user } = useAuth();
+  const currentUserId=useRef(user?.id);currentUserId.current=user?.id;
   const [ecgData, setEcgData] = useState<ECGData>(emptyData);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -37,6 +38,7 @@ export const useECGData = () => {
       const readingData = reading.reading_data as { raw?: number[]; processed?: number[] } | null;
       const raw = readingData?.raw || readingData?.processed || [];
       const result = predictionRows?.[0]?.prediction_result as { predictions?: DiseasePrediction[] } | null;
+      if(currentUserId.current!==user.id)return;
       setEcgData({
         samples: raw.filter((value) => typeof value === "number" && Number.isFinite(value))
           .slice(-1000).map((value, timestamp) => ({ value, timestamp })),
@@ -53,6 +55,7 @@ export const useECGData = () => {
   }, [user]);
 
   useEffect(() => {
+    setEcgData(emptyData);
     void refresh();
     if (!user) return;
     const interval = window.setInterval(() => { void refresh(); }, 5000);

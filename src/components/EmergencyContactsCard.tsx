@@ -29,8 +29,8 @@ export default function EmergencyContactsCard() {
 
   const save = async () => {
     if (!user) return;
-    if (contacts.some(({ name, phone }) => !name.trim() || !/^\+?[0-9 ()-]{7,20}$/.test(phone.trim()))) {
-      toast({ title: "Check your contacts", description: "Each contact needs a name and a valid phone number.", variant: "destructive" });
+    if (contacts.some(({ name, phone }) => !name.trim() || !/^\+[1-9][0-9]{7,14}$/.test(phone.replace(/[ ()-]/g, "")))) {
+      toast({ title: "Check your contacts", description: "Each contact needs a name and an international phone number, for example +919876543210.", variant: "destructive" });
       return;
     }
     setSaving(true);
@@ -43,7 +43,7 @@ export default function EmergencyContactsCard() {
         }
       }
       for (const contact of contacts) {
-        const values = { name: contact.name.trim(), phone: contact.phone.trim(), relation: contact.relation.trim() || "Contact" };
+        const values = { name: contact.name.trim(), phone: contact.phone.replace(/[ ()-]/g, ""), relation: contact.relation.trim() || "Contact" };
         const result = contact.id
           ? await supabase.from("emergency_contacts").update(values).eq("id", contact.id).eq("user_id", user.id)
           : await supabase.from("emergency_contacts").insert({ ...values, user_id: user.id });

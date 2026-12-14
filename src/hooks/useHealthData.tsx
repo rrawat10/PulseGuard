@@ -1,3 +1,5 @@
+import type { Database } from '@/integrations/supabase/types';
+import { monitoring } from '@/integrations/supabase/monitoring';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
@@ -30,7 +32,7 @@ export const useCreateUserProfile = () => {
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async (profileData: any) => {
+    mutationFn: async (profileData: Omit<Database['public']['Tables']['user_profiles']['Insert'], 'user_id'>) => {
       if (!user) throw new Error('No user found');
       
       const { data, error } = await supabase
@@ -52,7 +54,7 @@ export const useCreateUserProfile = () => {
         description: "Your profile has been created successfully."
       });
     },
-    onError: (error: any) => {
+    onError: (error: Error) => {
       toast({
         title: "Error",
         description: error.message,
@@ -89,7 +91,7 @@ export const useCreateEmergencyContact = () => {
   const { user } = useAuth();
 
   return useMutation({
-    mutationFn: async (contactData: any) => {
+    mutationFn: async (contactData: Omit<Database['public']['Tables']['emergency_contacts']['Insert'], 'user_id'>) => {
       if (!user) throw new Error('No user found');
       
       const { data, error } = await supabase
@@ -114,127 +116,20 @@ export const useCreateEmergencyContact = () => {
   });
 };
 
-export const useDoctorDetails = () => {
-  const { user } = useAuth();
-  
-  return useQuery({
-    queryKey: ['doctor-details', user?.id],
-    queryFn: async () => {
-      if (!user) return null;
-      
-      const { data, error } = await supabase
-        .from('doctor_details')
-        .select('*')
-        .eq('user_id', user.id)
-        .single();
-      
-      if (error && error.code !== 'PGRST116') throw error;
-      return data;
-    },
-    enabled: !!user
-  });
+export const useMonitoringResults = (limit=1000) => {
+ const {user}=useAuth();
+ return useQuery({queryKey:['monitoring-results',user?.id,limit],enabled:!!user,refetchInterval:5000,queryFn:async()=>{
+  if(!user)return [];
+  const {data,error}=await monitoring.from('pg_results').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(limit);
+  if(error)throw error;return data??[];
+ }});
 };
-
-export const useCreateDoctorDetails = () => {
-  const queryClient = useQueryClient();
-  const { toast } = useToast();
-  const { user } = useAuth();
-
-  return useMutation({
-    mutationFn: async (doctorData: any) => {
-      if (!user) throw new Error('No user found');
-      
-      const { data, error } = await supabase
-        .from('doctor_details')
-        .upsert({
-          user_id: user.id,
-          ...doctorData
-        })
-        .select()
-        .single();
-      
-      if (error) throw error;
-      return data;
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['doctor-details'] });
-      toast({
-        title: "Doctor Details Saved",
-        description: "Doctor details have been saved successfully."
-      });
-    }
-  });
-};
-
-export const usePulseReadings = (limit = 100) => {
-  const { user } = useAuth();
-  
-  return useQuery({
-    queryKey: ['pulse-readings', user?.id, limit],
-    queryFn: async () => {
-      if (!user) return [];
-      
-      const { data, error } = await supabase
-        .from('pulse_readings')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-        .limit(limit);
-      
-      if (error) throw error;
-      return data;
-    },
-    enabled: !!user,
-    refetchInterval: 5000 // Refetch every 5 seconds
-  });
-};
-
-export const useHealthReports = (reportType?: 'daily' | 'weekly') => {
-  const { user } = useAuth();
-  
-  return useQuery({
-    queryKey: ['health-reports', user?.id, reportType],
-    queryFn: async () => {
-      if (!user) return [];
-      
-      let query = supabase
-        .from('health_reports')
-        .select('*')
-        .eq('user_id', user.id)
-        .order('report_date', { ascending: false });
-      
-      if (reportType) {
-        query = query.eq('report_type', reportType);
-      }
-      
-      const { data, error } = await query;
-      
-      if (error) throw error;
-      return data;
-    },
-    enabled: !!user
-  });
-};
-
-export const useEmergencyAlerts = () => {
-  const { user } = useAuth();
-  
-  return useQuery({
-    queryKey: ['emergency-alerts', user?.id],
-    queryFn: async () => {
-      if (!user) return [];
-      
-      const { data, error } = await supabase
-        .from('emergency_alerts')
-        .select('*, pulse_readings(*)')
-        .eq('user_id', user.id)
-        .eq('is_resolved', false)
-        .order('created_at', { ascending: false });
-      
-      if (error) throw error;
-      return data;
-    },
-    enabled: !!user,
-    refetchInterval: 10000 // Refetch every 10 seconds for alerts
-  });
+export const usePulseReadings = (limit=100) => {
+ const {user}=useAuth();
+ return useQuery({queryKey:['hardware-measurements',user?.id,limit],enabled:!!user,refetchInterval:5000,queryFn:async()=>{
+  if(!user)return [];
+  const {data,error}=await monitoring.from('pg_results').select('*').eq('user_id',user.id).eq('source','hardware').eq('measurement->>valid','true').order('created_at',{ascending:false}).limit(limit);
+  if(error)throw error;
+  return (data??[]).filter(r=>r.measurement.valid&&Number.isFinite(r.measurement.bpm)).map(r=>({id:r.id,bpm:r.measurement.bpm!,created_at:r.created_at,source:r.source}));
+ }});
 };

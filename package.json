@@ -8,7 +8,13 @@
     "build": "vite build",
     "build:dev": "vite build --mode development",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit",
+    "test": "deno test --allow-env --allow-read tests/",
+    "preflight": "node scripts/preflight.mjs",
+    "test:database": "bash scripts/test-database.sh",
+    "test:browser": "node --experimental-transform-types scripts/browser-review.mjs",
+    "scan:secrets": "node scripts/secret-scan.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",
